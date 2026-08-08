@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>多音字大冒险 · 1-2年级语文闯关</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 开始界面 -->
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="hero-emoji">🦊</div>
+      <h1 class="title">多音字大冒险</h1>
+      <p class="subtitle">1、2年级语文 · 读音大闯关</p>
+    </div>
+
+    <div class="panel">
+      <h2>选择词库</h2>
+      <div class="grade-options" id="grade-options">
+        <button class="grade-btn" data-grade="1">
+          <span class="grade-num">1</span>
+          <span class="grade-name">一年级</span>
+          <span class="grade-count" id="count-1">0 个字</span>
+        </button>
+        <button class="grade-btn" data-grade="2">
+          <span class="grade-num">2</span>
+          <span class="grade-name">二年级</span>
+          <span class="grade-count" id="count-2">0 个字</span>
+        </button>
+        <button class="grade-btn" data-grade="all">
+          <span class="grade-num">✧</span>
+          <span class="grade-name">混合挑战</span>
+          <span class="grade-count" id="count-all">0 个字</span>
+        </button>
+      </div>
+
+      <h2>每轮题数</h2>
+      <div class="round-options">
+        <button class="round-btn active" data-n="5">5 题</button>
+        <button class="round-btn" data-n="10">10 题</button>
+        <button class="round-btn" data-n="20">20 题</button>
+      </div>
+
+      <div class="toggle-row">
+        <span>🔊 音效</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-sound" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <span>🗣️ 语音朗读</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-speech" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <span>⚡ 答完自动下一题</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-auto" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button id="btn-start" class="btn-primary">🚀 开始闯关</button>
+
+      <div class="mini-row">
+        <button id="btn-manage" class="btn-ghost">✏️ 加字 / 自定义词库</button>
+      </div>
+    </div>
+
+    <p class="footer-note">最佳成绩：<span id="best-score">--</span></p>
+  </div>
+
+  <!-- 管理词库界面 -->
+  <div id="screen-manage" class="screen">
+    <div class="panel">
+      <h2>✏️ 自定义词库</h2>
+      <p class="hint">可添加你自己的多音字，或导入 JSON。添加后会保存到浏览器。</p>
+
+      <div class="manage-form">
+        <input type="text" id="inp-char" placeholder="字，如：行" maxlength="4">
+        <input type="text" id="inp-pinyin" placeholder="拼音，如：xíng" maxlength="8">
+        <input type="text" id="inp-mean" placeholder="释义，如：行走" maxlength="30">
+        <input type="text" id="inp-example" placeholder="例词，如：行走/行长" maxlength="40">
+        <select id="inp-grade">
+          <option value="1">一年级</option>
+          <option value="2">二年级</option>
+        </select>
+        <button id="btn-add-char" class="btn-primary">➕ 添加</button>
+      </div>
+
+      <h3>自定义的字（<span id="custom-count">0</span>）</h3>
+      <ul id="custom-list" class="custom-list"></ul>
+
+      <div class="mini-row">
+        <button id="btn-export" class="btn-ghost">⬇️ 导出 JSON</button>
+        <button id="btn-import" class="btn-ghost">⬆️ 导入 JSON</button>
+        <button id="btn-clear-custom" class="btn-danger">🗑️ 清空自定义</button>
+      </div>
+      <input type="file" id="file-import" accept=".json,application/json" style="display:none">
+
+      <div class="mini-row">
+        <button id="btn-back" class="btn-ghost">← 返回开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏界面 -->
+  <div id="screen-game" class="screen">
+    <header class="game-top">
+      <div class="game-info">
+        <span class="badge" id="g-grade">一年级</span>
+        <span class="progress-text" id="g-progress">1 / 10</span>
+      </div>
+      <div class="score-box">
+        <span class="score-num" id="g-score">0</span>
+        <span class="combo" id="g-combo"></span>
+      </div>
+    </header>
+
+    <div class="progress-bar"><div id="g-bar" class="progress-fill"></div></div>
+
+    <div class="card" id="card">
+      <div class="char-display" id="g-char">行</div>
+      <div class="context-line">
+        <span class="context-text" id="g-context">行走</span>
+      </div>
+      <div class="q-hint">这个字，在这里读什么？</div>
+    </div>
+
+    <div class="answer-btns" id="g-options">
+      <!-- 读音按钮动态生成 -->
+    </div>
+
+    <div class="explain-box" id="explain-box">
+      <p id="explain-text"></p>
+      <button class="btn-primary" id="btn-next">下一题 ➡️</button>
+      <p class="auto-hint" id="auto-hint">⏳ 等一下自动切换…</p>
+    </div>
+  </div>
+
+  <!-- 结算界面 -->
+  <div id="screen-end" class="screen">
+    <div class="panel end-panel">
+      <h2 class="end-title" id="end-title">闯关完成！</h2>
+      <div class="stars" id="end-stars"></div>
+      <div class="end-stats">
+        <div><span class="stat-num" id="end-score">0</span><span class="stat-label">得分</span></div>
+        <div><span class="stat-num" id="end-correct">0%</span><span class="stat-label">正确率</span></div>
+        <div><span class="stat-num" id="end-combo">0</span><span class="stat-label">最高连击</span></div>
+      </div>
+      <p class="best-line">🏆 最佳成绩：<span id="end-best">0</span></p>
+      <button class="btn-primary" id="btn-again">🔁 再来一局</button>
+      <button class="btn-ghost" id="btn-home">🏠 返回主页</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
