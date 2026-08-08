@@ -333,9 +333,7 @@
     STATE.maxCombo = 0;
     STATE.best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
     $("best-score").textContent = STATE.best;
-    $("g-grade").textContent =
-      STATE.grade === "1" ? "一年级" :
-      STATE.grade === "2" ? "二年级" : "混合挑战";
+    $("g-grade").textContent = gradeName(STATE.grade);
     showScreen("game");
     renderQuestion();
   }
@@ -355,7 +353,7 @@
       li.innerHTML =
         "<span><b>" + d.字 + "</b> " +
         d.读音.map(function (r) { return r.拼 + "(" + (r.例 || "") + ")"; }).join(" ｜ ") +
-        '<span class="grade-tag">' + (d.年级 == 1 ? "一年级" : "二年级") + "</span></span>" +
+        '<span class="grade-tag">' + gradeTag(d.年级) + "</span></span>" +
         '<button class="del" data-idx="' + idx + '">✕</button>';
       ul.appendChild(li);
     });
@@ -447,7 +445,20 @@
   function updateCounts() {
     $("count-1").textContent = countByGrade(1) + " 个字";
     $("count-2").textContent = countByGrade(2) + " 个字";
+    $("count-3").textContent = countByGrade(3) + " 个字";
+    $("count-4").textContent = countByGrade(4) + " 个字";
     $("count-all").textContent = getAllData().length + " 个字";
+  }
+
+  function gradeName(g) {
+    return g === "1" ? "一年级" :
+           g === "2" ? "二年级" :
+           g === "3" ? "三年级" :
+           g === "4" ? "四年级" : "混合挑战";
+  }
+
+  function gradeTag(g) {
+    return g == 1 ? "一年级" : g == 2 ? "二年级" : g == 3 ? "三年级" : "四年级";
   }
 
   /* ==================== 初始化事件 ==================== */
@@ -463,7 +474,10 @@
     }
     // 默认选中一年级
     var defBtn = document.querySelector('.grade-btn[data-grade="1"]');
-    if (defBtn) defBtn.classList.add("selected");
+    if (defBtn) {
+      defBtn.classList.add("selected");
+      STATE.grade = defBtn.dataset.grade;
+    }
 
     // 轮数
     var roundBtns = document.querySelectorAll(".round-btn");
